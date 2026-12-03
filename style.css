@@ -169,3 +169,10 @@ label.fl{display:block;font-size:13px;color:var(--mute);margin:0 0 6px}
 .rules ul{margin:0;padding-left:20px}.rules li{margin:6px 0;color:#d9d4e6}
 .spin{width:28px;height:28px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--ink);animation:sp 1s linear infinite;margin:6px auto 12px}
 @keyframes sp{to{transform:rotate(360deg)}}
+.theme{padding:12px 0;border-top:1px solid var(--line)}
+.theme:first-of-type{border-top:0}
+.th{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:4px 0 10px;font:600 15px var(--body);color:var(--mute);min-height:40px;text-align:left}
+.th .cnt{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--bg2);border:1px solid var(--line)}
+.th.on{color:var(--ink)}.th.on .cnt{background:var(--ink);color:#14101d;border-color:var(--ink)}
+.th.part{color:var(--ink)}.th.part .cnt{border-color:var(--ink);color:var(--ink)}
+.chip{min-height:36px;font-size:13px}

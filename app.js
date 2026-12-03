@@ -1,15 +1,55 @@
 "use strict";
 (() => {
 /* ================= Données ================= */
-const PAIRS={
- "Nourriture":[["Croissant","Brioche"],["Pizza","Quiche"],["Crêpe","Gaufre"],["Miel","Confiture"],["Beurre","Margarine"],["Ketchup","Mayonnaise"],["Sushi","Sashimi"],["Café","Thé"],["Chocolat","Caramel"],["Pomme","Poire"],["Citron","Orange"],["Frites","Chips"],["Burger","Sandwich"],["Glace","Sorbet"],["Vin","Bière"],["Raclette","Fondue"],["Lasagnes","Gratin"],["Fromage","Yaourt"],["Pain","Baguette"],["Soupe","Velouté"]],
- "Objets":[["Fourchette","Cuillère"],["Stylo","Crayon"],["Oreiller","Coussin"],["Montre","Bracelet"],["Lunettes","Lentilles"],["Parapluie","Parasol"],["Bougie","Lampe"],["Valise","Sac à dos"],["Brosse à dents","Peigne"],["Clé","Cadenas"],["Miroir","Fenêtre"],["Ciseaux","Couteau"],["Tasse","Verre"],["Téléphone","Tablette"],["Chaise","Tabouret"],["Couverture","Drap"]],
- "Lieux":[["Plage","Piscine"],["Montagne","Colline"],["Hôpital","Pharmacie"],["Bibliothèque","Librairie"],["Cinéma","Théâtre"],["Gare","Aéroport"],["Boulangerie","Pâtisserie"],["Musée","Galerie"],["Forêt","Jungle"],["Parc d'attractions","Fête foraine"],["Hôtel","Camping"],["Supermarché","Marché"],["Château","Palais"],["Lac","Rivière"]],
- "Métiers":[["Médecin","Infirmier"],["Pompier","Policier"],["Boulanger","Pâtissier"],["Pilote","Hôtesse de l'air"],["Professeur","Directeur"],["Plombier","Électricien"],["Cuisinier","Serveur"],["Avocat","Juge"],["Dentiste","Chirurgien"],["Mécanicien","Ingénieur"],["Journaliste","Écrivain"],["Coiffeur","Esthéticienne"]],
- "Loisirs":[["Football","Rugby"],["Tennis","Badminton"],["Ski","Snowboard"],["Guitare","Violon"],["Piano","Accordéon"],["Échecs","Dames"],["Yoga","Pilates"],["Natation","Plongée"],["Vélo","Trottinette"],["Bowling","Billard"],["Karaoké","Concert"],["Peinture","Dessin"],["Jeux vidéo","Jeux de société"],["Randonnée","Escalade"]],
- "Animaux":[["Chat","Chien"],["Loup","Renard"],["Abeille","Guêpe"],["Dauphin","Requin"],["Lion","Tigre"],["Cheval","Âne"],["Hibou","Aigle"],["Crocodile","Lézard"],["Papillon","Libellule"],["Lapin","Hamster"],["Pingouin","Manchot"],["Mouton","Chèvre"],["Grenouille","Crapaud"],["Poule","Canard"]]
+const THEMES={
+ "Nourriture":{
+  "Fruits et légumes":[["Pomme","Poire"],["Citron","Orange"],["Fraise","Framboise"],["Tomate","Poivron"],["Carotte","Radis"],["Pêche","Abricot"],["Melon","Pastèque"],["Courgette","Concombre"]],
+  "Plats":[["Pizza","Quiche"],["Raclette","Fondue"],["Lasagnes","Gratin"],["Burger","Sandwich"],["Sushi","Sashimi"],["Soupe","Velouté"],["Couscous","Paella"],["Omelette","Œuf au plat"]],
+  "Sucré":[["Croissant","Brioche"],["Crêpe","Gaufre"],["Miel","Confiture"],["Chocolat","Caramel"],["Glace","Sorbet"],["Macaron","Meringue"],["Éclair","Religieuse"],["Bonbon","Chewing-gum"]],
+  "Boissons":[["Café","Thé"],["Vin","Bière"],["Jus d'orange","Limonade"],["Champagne","Cidre"],["Chocolat chaud","Café au lait"],["Eau gazeuse","Soda"],["Cocktail","Smoothie"]],
+  "Épicerie":[["Beurre","Margarine"],["Ketchup","Mayonnaise"],["Fromage","Yaourt"],["Pain","Baguette"],["Frites","Chips"],["Sel","Poivre"],["Riz","Pâtes"]]
+ },
+ "Objets":{
+  "Maison":[["Oreiller","Coussin"],["Bougie","Lampe"],["Miroir","Fenêtre"],["Chaise","Tabouret"],["Couverture","Drap"],["Canapé","Fauteuil"],["Rideau","Volet"],["Tapis","Paillasson"]],
+  "Cuisine":[["Fourchette","Cuillère"],["Tasse","Verre"],["Ciseaux","Couteau"],["Poêle","Casserole"],["Four","Micro-ondes"],["Frigo","Congélateur"],["Passoire","Tamis"]],
+  "Accessoires":[["Montre","Bracelet"],["Lunettes","Lentilles"],["Parapluie","Parasol"],["Valise","Sac à dos"],["Bonnet","Casquette"],["Écharpe","Cravate"],["Bague","Collier"],["Portefeuille","Porte-monnaie"]],
+  "High-tech":[["Téléphone","Tablette"],["Ordinateur","Console"],["Casque","Écouteurs"],["Télévision","Projecteur"],["Clé USB","Disque dur"],["Souris","Clavier"],["Appareil photo","Caméra"]],
+  "École et bureau":[["Stylo","Crayon"],["Gomme","Correcteur"],["Cahier","Classeur"],["Règle","Équerre"],["Agrafeuse","Trombone"],["Cartable","Trousse"]]
+ },
+ "Lieux":{
+  "En ville":[["Boulangerie","Pâtisserie"],["Bibliothèque","Librairie"],["Cinéma","Théâtre"],["Hôpital","Pharmacie"],["Supermarché","Marché"],["Musée","Galerie"],["Restaurant","Café"],["Mairie","Poste"]],
+  "Nature":[["Montagne","Colline"],["Forêt","Jungle"],["Lac","Rivière"],["Désert","Savane"],["Grotte","Tunnel"],["Cascade","Fontaine"],["Volcan","Geyser"]],
+  "Vacances":[["Plage","Piscine"],["Hôtel","Camping"],["Parc d'attractions","Fête foraine"],["Château","Palais"],["Station de ski","Village de montagne"],["Île","Presqu'île"],["Croisière","Ferry"]]
+ },
+ "Transports":{
+  "Sur la route":[["Voiture","Camion"],["Moto","Scooter"],["Vélo","Trottinette"],["Bus","Tramway"],["Train","Métro"],["Taxi","Ambulance"],["Tracteur","Moissonneuse"]],
+  "Air et mer":[["Avion","Hélicoptère"],["Bateau","Voilier"],["Sous-marin","Paquebot"],["Montgolfière","Parachute"],["Fusée","Satellite"],["Kayak","Pédalo"]],
+  "Infrastructures":[["Gare","Aéroport"],["Port","Marina"],["Parking","Garage"],["Autoroute","Nationale"],["Péage","Station-service"],["Pont","Viaduc"]]
+ },
+ "Métiers":{
+  "Santé et secours":[["Médecin","Infirmier"],["Pompier","Policier"],["Dentiste","Chirurgien"],["Pharmacien","Vétérinaire"],["Ambulancier","Secouriste"],["Kiné","Ostéopathe"]],
+  "Artisans":[["Boulanger","Pâtissier"],["Plombier","Électricien"],["Menuisier","Charpentier"],["Maçon","Couvreur"],["Boucher","Charcutier"],["Coiffeur","Barbier"],["Mécanicien","Carrossier"]],
+  "Bureau et services":[["Avocat","Juge"],["Professeur","Directeur"],["Journaliste","Écrivain"],["Comptable","Banquier"],["Serveur","Barman"],["Pilote","Hôtesse de l'air"],["Ingénieur","Technicien"]],
+  "Spectacle":[["Acteur","Chanteur"],["Magicien","Clown"],["Photographe","Peintre"],["DJ","Musicien"],["Danseur","Mannequin"],["Footballeur","Arbitre"]]
+ },
+ "Loisirs":{
+  "Sports":[["Football","Rugby"],["Tennis","Badminton"],["Ski","Snowboard"],["Natation","Plongée"],["Basket","Handball"],["Boxe","Judo"],["Course à pied","Marche"],["Golf","Mini-golf"]],
+  "Musique":[["Guitare","Violon"],["Piano","Accordéon"],["Batterie","Djembé"],["Trompette","Saxophone"],["Karaoké","Concert"],["Rap","Slam"],["Chorale","Fanfare"]],
+  "Jeux":[["Échecs","Dames"],["Jeux vidéo","Jeux de société"],["Puzzle","Lego"],["Cartes","Dés"],["Bowling","Billard"],["Cache-cache","Chat perché"],["Loto","Bingo"]],
+  "Activités":[["Peinture","Dessin"],["Randonnée","Escalade"],["Yoga","Pilates"],["Pêche","Chasse"],["Jardinage","Bricolage"],["Cuisine","Pâtisserie"],["Lecture","Écriture"]]
+ },
+ "Animaux":{
+  "Compagnie et ferme":[["Chat","Chien"],["Lapin","Hamster"],["Cheval","Âne"],["Mouton","Chèvre"],["Poule","Canard"],["Vache","Taureau"],["Cochon","Sanglier"]],
+  "Sauvages":[["Lion","Tigre"],["Loup","Renard"],["Crocodile","Lézard"],["Éléphant","Rhinocéros"],["Singe","Gorille"],["Ours","Panda"],["Girafe","Zèbre"]],
+  "Mer":[["Dauphin","Requin"],["Baleine","Orque"],["Pieuvre","Calamar"],["Crabe","Homard"],["Méduse","Étoile de mer"],["Phoque","Otarie"],["Saumon","Truite"]],
+  "Oiseaux et insectes":[["Abeille","Guêpe"],["Hibou","Aigle"],["Papillon","Libellule"],["Pingouin","Manchot"],["Fourmi","Termite"],["Moustique","Mouche"],["Perroquet","Perruche"],["Pigeon","Corbeau"]]
+ }
 };
-const CATS=Object.keys(PAIRS);
+const TH=Object.keys(THEMES);
+const SUBS=[];TH.forEach(t=>Object.keys(THEMES[t]).forEach(s=>SUBS.push(t+"|"+s)));
+const subPairs=id=>{const [t,s]=id.split("|");return(THEMES[t]&&THEMES[t][s])||[]};
+const themeSubs=t=>SUBS.filter(id=>id.startsWith(t+"|"));
+function fixSubs(set){if(!Array.isArray(set.subs)){const old=Array.isArray(set.cats)?set.cats:TH;set.subs=SUBS.filter(id=>old.includes(id.split("|")[0]));delete set.cats}set.subs=set.subs.filter(id=>SUBS.includes(id));if(!set.subs.length)set.subs=SUBS.slice()}
 const ROLE={civ:"Civil",uc:"Undercover",white:"Mr. White"};
 const NAME_POOL=["Alice","Bastien","Chloé","David","Emma","Farid","Gaëlle","Hugo","Inès","Jules","Léa","Mathis","Nora","Oscar","Paul","Rose","Sami","Théo","Zoé","Lucas","Manon","Yanis"];
 const PREFIX="undercover-fr-v1-";
@@ -91,12 +131,20 @@ function setupCard(set,n,isEditable){
   <div class="set"><div><b>Mr. White</b><span class="small">${n<5?"Disponible dès 5 joueurs":"Aucun mot, doit deviner"}</span></div><button class="switch ${set.white?"on":""}" data-a="white" ${n<5||!isEditable?"disabled":""} aria-label="Mr. White"></button></div>
   <div class="compo"><span class="bg-civ">${civ} Civil${civ>1?"s":""}</span><span class="bg-uc">${set.uc} Undercover</span>${set.white?'<span class="bg-white">1 Mr. White</span>':""}</div>
  </div>
- <div class="card"><h3>Thèmes des mots</h3><div class="chips">${CATS.map(c=>`<button class="chip ${set.cats.includes(c)?"on":""}" data-a="cat" data-v="${c}" ${dis}>${c}</button>`).join("")}</div></div>
+ ${themesCard(set,dis)}
  <div class="card"><h3>Victoire des infiltrés</h3><div class="seg"><button data-a="variant" data-v="classic" class="${set.variant==="classic"?"on":""}" ${dis}>1 seul Civil restant</button><button data-a="variant" data-v="majority" class="${set.variant==="majority"?"on":""}" ${dis}>Majorité au vote</button></div></div>`;
 }
-function clampSet(set,n){n=Math.max(4,n);if(n<5)set.white=false;const m=Math.max(1,Math.floor((n-1)/2)-(set.white?1:0));set.uc=Math.max(1,Math.min(set.uc,m));if(!set.cats.length)set.cats=CATS.slice()}
+function themesCard(set,dis){fixSubs(set);
+ const nPairs=set.subs.reduce((t,id)=>t+subPairs(id).length,0);
+ return `<div class="card"><div class="row between"><h3 style="margin:0">Thèmes des mots</h3>${dis?"":`<button class="link" data-a="allsubs" style="padding:4px">${set.subs.length===SUBS.length?"Aucun":"Tout"}</button>`}</div>
+ <p class="small" style="margin:4px 0 6px">${set.subs.length} sous-thème${set.subs.length>1?"s":""} sur ${SUBS.length}, ${nPairs} paires de mots</p>
+ ${TH.map(t=>{const subs=themeSubs(t),on=subs.filter(id=>set.subs.includes(id)).length;
+  return `<div class="theme"><button class="th ${on===subs.length?"on":on?"part":""}" data-a="theme" data-v="${esc(t)}" ${dis}><span>${esc(t)}</span><span class="cnt">${on}/${subs.length}</span></button>
+  <div class="chips">${subs.map(id=>`<button class="chip ${set.subs.includes(id)?"on":""}" data-a="sub" data-v="${esc(id)}" ${dis}>${esc(id.split("|")[1])}</button>`).join("")}</div></div>`}).join("")}</div>`;
+}
+function clampSet(set,n){fixSubs(set);n=Math.max(4,n);if(n<5)set.white=false;const m=Math.max(1,Math.floor((n-1)/2)-(set.white?1:0));set.uc=Math.max(1,Math.min(set.uc,m));}
 function pickPair(set,used){
- let pool=[];(set.cats.length?set.cats:CATS).forEach(k=>PAIRS[k].forEach(p=>pool.push(p)));
+ fixSubs(set);let pool=[];set.subs.forEach(id=>subPairs(id).forEach(p=>pool.push(p)));
  let fresh=pool.filter(p=>!used.includes(p.join("|")));if(!fresh.length){used.length=0;fresh=pool}
  const p=fresh[Math.floor(Math.random()*fresh.length)];used.push(p.join("|"));
  return Math.random()<.5?[p[0],p[1]]:[p[1],p[0]];
@@ -128,7 +176,7 @@ function endBlock(win,words,players,scores,guess){
 function scoresCard(rows){if(!rows||!rows.some(r=>r[1]>0))return"";return `<div class="card"><h3>Classement</h3><ul class="plist">${rows.map((r,i)=>`<li>${av(r[0])}<span class="nm">${esc(r[0])}</span><span class="pts">${esc(r[1])} pts</span></li>`).join("")}</ul></div>`}
 
 /* ================= MODE UN TÉLÉPHONE ================= */
-let L=(()=>{try{const v=JSON.parse(ls.get("uc_local"));if(v&&v.names)return v}catch(e){}return null})()||{names:NAME_POOL.slice(0,6),n:6,set:{uc:1,white:false,variant:"classic",cats:CATS.slice()},vote:"open",scores:{},used:[]};
+let L=(()=>{try{const v=JSON.parse(ls.get("uc_local"));if(v&&v.names)return v}catch(e){}return null})()||{names:NAME_POOL.slice(0,6),n:6,set:{uc:1,white:false,variant:"classic",subs:SUBS.slice()},vote:"open",scores:{},used:[]};
 let LG=null;
 const lsave=()=>ls.set("uc_local",JSON.stringify(L));
 function lClamp(){L.n=Math.max(4,Math.min(10,L.n));while(L.names.length<L.n){const f=NAME_POOL.find(x=>!L.names.includes(x));L.names.push(f||"Joueur "+(L.names.length+1))}clampSet(L.set,L.n)}
@@ -212,7 +260,7 @@ let H=null,INP={},ST=null,NAME=ls.get("uc_name")||"",retryT=null;
 try{const h=JSON.parse(ls.get("uc_host"));if(h&&h.code&&Date.now()-(h.ts||0)<6*3600e3)H=h}catch(e){}
 
 function online(){const s=new Set([CID]);for(const c in NET.conns)if(NET.conns[c].open)s.add(c);return s}
-function newHost(code){return{code,ph:"lobby",set:{uc:1,white:false,variant:"classic",cats:CATS.slice()},seen:[CID],nm:{},sc:{},used:[],msg:"",pl:[]}}
+function newHost(code){return{code,ph:"lobby",set:{uc:1,white:false,variant:"classic",subs:SUBS.slice()},seen:[CID],nm:{},sc:{},used:[],msg:"",pl:[]}}
 const hAlive=()=>H.pl.filter(p=>p.a).map(p=>p.c);
 const HP=c=>H.pl.find(p=>p.c===c);
 const ck=()=>H.gid+"-"+H.round+"-"+H.si, vk=()=>H.gid+"-"+H.round+"-v"+H.vn, gk=()=>H.gid+"-g"+H.round;
@@ -365,7 +413,7 @@ function V_multi(){
   return `${head}<div class="card codebox"><div class="small">Code de la partie</div><div class="codebig">${esc(st.code)}</div><div class="small">Les autres joueurs l'entrent dans « Rejoindre une partie ».</div></div>
   <div class="card"><h3>Joueurs (${n} / 10)</h3><ul class="plist">${list.map(([c,nm])=>`<li>${av(nm,"",on.has(c))}<span class="nm">${esc(nm)}${c===CID?" (toi)":""}</span>${c===st.host?'<span class="tag bg-white">Hôte</span>':""}</li>`).join("")}</ul></div>
   ${NET.isHost?setupCard(st.set,n,true)+`<div class="dock"><button class="btn red" data-a="mstart" ${n<4?"disabled":""}>${n<4?`Encore ${4-n} joueur${4-n>1?"s":""} minimum`:"Lancer la manche"}</button></div>`
-   :`<div class="card center"><div class="spin"></div><p class="mute" style="margin:0">En attente du lancement par l'hôte…</p><p class="small" style="margin:8px 0 0">${st.set.uc} Undercover${st.set.white?", 1 Mr. White":""} · ${st.set.cats.map(esc).join(", ")}</p></div>`}
+   :`<div class="card center"><div class="spin"></div><p class="mute" style="margin:0">En attente du lancement par l'hôte…</p><p class="small" style="margin:8px 0 0">${st.set.uc} Undercover${st.set.white?", 1 Mr. White":""} · ${(st.set.subs||[]).length} sous-thèmes</p></div>`}
   ${msg}${scoresCard(st.sc)}`;
  }
  if(!st.pl.some(p=>p[0]===CID))return `${head}<div class="card center"><div class="spin"></div><p>Une manche est en cours.</p><p class="small">Tu joueras à la prochaine. Reste sur cet écran.</p></div>`;
@@ -418,7 +466,9 @@ const A={
  install:async()=>{if(!installEvt)return;installEvt.prompt();try{await installEvt.userChoice}catch(e){}installEvt=null},
  uc:v=>editSet(s=>{s.uc+=v==="+"?1:-1}),
  white:()=>editSet(s=>{s.white=!s.white}),
- cat:v=>editSet(s=>{if(s.cats.includes(v)){if(s.cats.length>1)s.cats=s.cats.filter(c=>c!==v)}else s.cats.push(v)}),
+ sub:v=>editSet(s=>{fixSubs(s);if(s.subs.includes(v)){if(s.subs.length>1)s.subs=s.subs.filter(x=>x!==v)}else if(SUBS.includes(v))s.subs.push(v)}),
+ theme:v=>editSet(s=>{fixSubs(s);const ts=themeSubs(v);if(!ts.length)return;const all=ts.every(id=>s.subs.includes(id));if(all){const rest=s.subs.filter(id=>!ts.includes(id));if(rest.length)s.subs=rest}else s.subs=[...new Set([...s.subs,...ts])]}),
+ allsubs:()=>editSet(s=>{fixSubs(s);s.subs=s.subs.length===SUBS.length?[SUBS[0]]:SUBS.slice()}),
  variant:v=>editSet(s=>{s.variant=v}),
  /* local */
  ln:v=>{L.n+=v==="+"?1:-1;if(v==="+"&&L.n===7&&L.set.uc===1)L.set.uc=2;if(v==="-"&&L.n===6&&L.set.uc===2)L.set.uc=1;lClamp();lsave()},
