@@ -176,3 +176,15 @@ label.fl{display:block;font-size:13px;color:var(--mute);margin:0 0 6px}
 .th.on{color:var(--ink)}.th.on .cnt{background:var(--ink);color:#14101d;border-color:var(--ink)}
 .th.part{color:var(--ink)}.th.part .cnt{border-color:var(--ink);color:var(--ink)}
 .chip{min-height:36px;font-size:13px}
+/* rôles spéciaux */
+.c-jester{color:var(--gold)}.bg-jester{background:rgba(255,200,97,.14);color:var(--gold)}
+.b-jester{background:linear-gradient(160deg,rgba(255,200,97,.24),rgba(255,200,97,.05));border:1px solid rgba(255,200,97,.45)}
+.c-double{color:#b79cff}.bg-double{background:rgba(167,139,250,.16);color:#c4b0ff}
+.b-double{background:linear-gradient(160deg,rgba(167,139,250,.26),rgba(167,139,250,.05));border:1px solid rgba(167,139,250,.45)}
+.note{margin-top:12px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600;text-align:left;position:relative}
+.strip{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:14px}
+.strip.taboo{border-color:rgba(255,77,94,.4)}
+.strip.taboo .chip.on{background:var(--red);border-color:var(--red);color:#fff;min-height:32px}
+.chrono{display:flex;justify-content:center;margin-bottom:12px}
+.chrono span{font:800 22px var(--display);padding:6px 16px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);min-width:84px}
+.chrono.low span{color:var(--red);border-color:var(--red)}
