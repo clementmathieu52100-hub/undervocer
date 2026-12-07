@@ -52,7 +52,8 @@ const themeSubs=t=>SUBS.filter(id=>id.startsWith(t+"|"));
 
 function fixSubs(set){if(!Array.isArray(set.subs)){const old=Array.isArray(set.cats)?set.cats:TH;set.subs=SUBS.filter(id=>old.includes(id.split("|")[0]));delete set.cats}set.subs=set.subs.filter(id=>SUBS.includes(id));if(!set.subs.length)set.subs=SUBS.slice()}
 const ROLE={civ:"Civil",uc:"Undercover",white:"Mr. White",jester:"Bouffon",double:"Agent double"};
-const NAME_POOL=["Alice","Bastien","Chloé","David","Emma","Farid","Gaëlle","Hugo","Inès","Jules","Léa","Mathis","Nora","Oscar","Paul","Rose","Sami","Théo","Zoé","Lucas","Manon","Yanis"];
+const NAME_POOL=["Alice","Bastien","Chloé","David","Emma","Farid","Gaëlle","Hugo","Inès","Jules","Karim","Léa","Mathis","Nora","Oscar","Paul","Quentin","Rose","Sami","Théo","Ugo","Victor","Wendy","Yanis","Zoé","Lucas","Manon","Jade","Louis","Camille"];
+const MAXP=20;
 const TABOO=["manger","boire","rouge","vert","bleu","jaune","grand","petit","rond","chaud","froid","eau","maison","dehors","été","hiver","vacances","enfant","sport","musique","animal","métal","bois","sucré","salé","rapide","lent","nuit","jour","argent","travail","école","fête","famille","doux","dur","noir","blanc","vieux","nouveau","ville","nature","bruit","lumière","jouer","acheter","cuisine","voiture"];
 const PREFIX="undercover-fr-v1-";
 const PCFG=(()=>{try{const q=new URLSearchParams(location.search).get("peerhost");if(q&&/^(localhost|127\.0\.0\.1):\d+$/.test(q)){const [host,port]=q.split(":");return{host,port:+port,path:"/",secure:false,debug:0}}}catch(e){}return{debug:0}})();
@@ -79,9 +80,9 @@ function normSet(set,n){
  if(n<5){set.det=false;set.lovers=false}
  if(n<6){set.jester=false;set.dbl=false}
  const units=set.teams?n/2:n-(set.jester?1:0);
- const maxW=set.teams?(units>=5?1:0):(n>=7?2:n>=5?1:0);
+ const maxW=set.teams?(units>=8?2:units>=5?1:0):(n>=13?4:n>=10?3:n>=7?2:n>=5?1:0);
  set.white=Math.max(0,Math.min(set.white,maxW));
- const maxImp=Math.max(1,Math.floor((units-1)/2));
+ const maxImp=Math.max(1,set.variant==="majority"?Math.floor((units-1)/2):units-2);
  if(set.white>=maxImp)set.white=Math.max(0,maxImp-1);
  set.uc=Math.max(1,Math.min(set.uc,maxImp-set.white));
  if(![0,20,30,45].includes(set.chrono))set.chrono=0;
@@ -284,8 +285,8 @@ function setupCard(set,n,ed){
  const row=(a,title,desc,on,need)=>`<div class="set"><div><b>${title}</b><span class="small">${need||desc}</span></div>${sw(a,on,!ed||!!need,title)}</div>`;
  const tm=set.teams,need=(m,extra)=>n<m?`Dès ${m} joueurs`:tm&&!extra?"Indisponible en mode Équipes":"";
  return `<div class="card">
-  <div class="set"><div><b>Undercover${tm?" (duos)":""}</b><span class="small">Mot proche, sans le savoir</span></div><div class="step"><button data-a="uc" data-v="-" ${dis}>-</button><span>${set.uc}</span><button data-a="uc" data-v="+" ${dis}>+</button></div></div>
-  <div class="set"><div><b>Mr. White${tm?" (duos)":""}</b><span class="small">${n<5?"Dès 5 joueurs":"Aucun mot, 2 possibles dès 7 joueurs"}</span></div><div class="step"><button data-a="wh" data-v="-" ${dis}>-</button><span>${set.white}</span><button data-a="wh" data-v="+" ${dis}>+</button></div></div>
+  <div class="set"><div><b>Undercover${tm?" (duos)":""}</b><span class="small">${set.variant==="majority"?"Moins nombreux que les Civils":"Il reste toujours au moins 2 Civils"}</span></div><div class="step"><button data-a="uc" data-v="-" ${dis}>-</button><span>${set.uc}</span><button data-a="uc" data-v="+" ${dis}>+</button></div></div>
+  <div class="set"><div><b>Mr. White${tm?" (duos)":""}</b><span class="small">${n<5?"Dès 5 joueurs":"Aucun mot, jusqu'à 4 selon le nombre de joueurs"}</span></div><div class="step"><button data-a="wh" data-v="-" ${dis}>-</button><span>${set.white}</span><button data-a="wh" data-v="+" ${dis}>+</button></div></div>
   ${row("ucKnow","Undercover complices","Ils se savent Undercover et se connaissent",set.ucKnow)}
   <div class="compo"><span class="bg-civ">${c.civ} Civil${c.civ>1?"s":""}</span><span class="bg-uc">${c.uc} Undercover</span>${c.white?`<span class="bg-white">${c.white} Mr. White</span>`:""}${c.jester?'<span class="bg-jester">1 Bouffon</span>':""}</div>
  </div>
@@ -320,8 +321,8 @@ function secretCard(card,hidden,tapAction){
  if(hidden)return `<button class="secret hidden" style="width:100%;color:inherit" data-a="${tapAction}"><div class="lab">Ton mot est caché</div><div class="word" style="filter:none;opacity:1;font-size:22px">Touche pour l'afficher</div><p class="small" style="margin:0">Vérifie que personne ne regarde ton écran.</p></button>`;
  const notes=card.notes.map(([c,t])=>`<div class="note bg-${c}">${esc(t)}</div>`).join("");
  const body=card.white
-  ?`<div class="lab">${esc(card.n)}, tu es</div>${ICON.white}<div class="word c-white">Mr. White</div><p class="small" style="margin:0">Tu n'as pas de mot. Écoute les autres et fonds-toi dans la masse.</p>`
-  :`<div class="lab">${esc(card.n)}, ton mot secret</div><div class="word">${esc(card.word)}</div>${card.known?"":'<p class="small" style="margin:0">Tu ne sais pas si tu es Civil ou Undercover.</p>'}`;
+  ?`<div class="lab">${esc(card.n)}, tu es</div>${ICON.white}<div class="word fit c-white">Mr. White</div><p class="small" style="margin:0">Tu n'as pas de mot. Écoute les autres et fonds-toi dans la masse.</p>`
+  :`<div class="lab">${esc(card.n)}, ton mot secret</div><div class="word fit">${esc(card.word)}</div>${card.known?"":'<p class="small" style="margin:0">Tu ne sais pas si tu es Civil ou Undercover.</p>'}`;
  return `<div class="secret reveal-in" ${tapAction?`data-a="${tapAction}" role="button"`:""}>${body}${notes}${tapAction?'<p class="small" style="margin:10px 0 0">Touche pour cacher</p>':""}</div>`;
 }
 function infoStrip(g,nameOf){
@@ -333,7 +334,7 @@ function infoStrip(g,nameOf){
 const chronoHtml=dl=>dl?`<div class="chrono"><span data-dl="${dl}">--</span></div>`:"";
 function revealBlock(dead,nameOf,meId){
  if(!dead.length)return "";
- return dead.map((d,i)=>`<div class="banner b-${d.role} ${i?"":"reveal-in"}">${ICON[d.role]}<div class="small">${esc(nameOf(d.id))}${d.id===meId?" (toi)":""} ${REASON[d.r]||"est éliminé(e)"}. C'était</div><div class="big c-${d.role}" style="margin-top:6px">${ROLE[d.role]}</div></div>`).join("");
+ return dead.map((d,i)=>`<div class="banner b-${d.role} ${i?"":"reveal-in"}">${ICON[d.role]}<div class="small">${esc(nameOf(d.id))}${d.id===meId?" (toi)":""} ${REASON[d.r]||"est éliminé(e)"}. C'était</div><div class="big fit c-${d.role}" style="margin-top:6px">${ROLE[d.role]}</div></div>`).join("");
 }
 function tallyCard(rows,nameOf){
  if(!rows||!rows.length)return"";const max=rows[0][1];
@@ -342,8 +343,8 @@ function tallyCard(rows,nameOf){
 const WIN={civ:["civ","Les Civils gagnent !"],imp:["uc","Les infiltrés gagnent !"],white:["white","Mr. White a trouvé le mot !"],jester:["jester","Le Bouffon a gagné !"]};
 function endBlock(e){
  const [role,title]=WIN[e.win];
- return `<div class="banner b-${role} reveal-in">${ICON[role]}<div class="big">${title}</div>${e.win==="white"?`<div class="small" style="margin-top:6px">${esc(e.winnerName)} a proposé « ${esc(e.guess)} »</div>`:""}${e.win==="jester"?`<div class="small" style="margin-top:6px">${esc(e.winnerName)} s'est fait éliminer exprès.</div>`:""}</div>
- <div class="words"><div class="bg-civ"><span class="small">Mot des Civils</span><b>${esc(e.words[0])}</b></div><div class="bg-uc"><span class="small">Mot des Undercover</span><b>${esc(e.words[1])}</b></div></div>
+ return `<div class="banner b-${role} reveal-in">${ICON[role]}<div class="big fit">${title}</div>${e.win==="white"?`<div class="small" style="margin-top:6px">${esc(e.winnerName)} a proposé « ${esc(e.guess)} »</div>`:""}${e.win==="jester"?`<div class="small" style="margin-top:6px">${esc(e.winnerName)} s'est fait éliminer exprès.</div>`:""}</div>
+ <div class="words"><div class="bg-civ"><span class="small">Mot des Civils</span><b class="fit">${esc(e.words[0])}</b></div><div class="bg-uc"><span class="small">Mot des Undercover</span><b class="fit">${esc(e.words[1])}</b></div></div>
  <div class="card"><h3>Rôles</h3><ul class="plist">${e.players.map(p=>`<li class="${p.alive?"":"dead"}">${av(p.n)}<span class="nm">${esc(p.n)}${p.me?" (toi)":""}${p.extra?`<span class="small" style="display:block;text-decoration:none">${esc(p.extra)}</span>`:""}</span>${tag(p.role)}<span class="pts">+${p.pts}</span></li>`).join("")}</ul></div>
  ${scoresCard(e.scores)}`;
 }
@@ -355,7 +356,7 @@ const deadView=g=>g.dead.map(d=>({id:d.id,r:d.r,role:E.shown(E.P(g,d.id))}));
 let L=(()=>{try{const v=JSON.parse(ls.get("uc_local"));if(v&&v.names)return v}catch(e){}return null})()||{names:NAME_POOL.slice(0,6),n:6,set:DEF_SET(),vote:"open",scores:{},used:[]};
 let LG=null;
 const lsave=()=>ls.set("uc_local",JSON.stringify(L));
-function lClamp(){L.n=Math.max(4,Math.min(10,L.n));while(L.names.length<L.n){const f=NAME_POOL.find(x=>!L.names.includes(x));L.names.push(f||"Joueur "+(L.names.length+1))}normSet(L.set,L.n)}
+function lClamp(){L.n=Math.max(4,Math.min(MAXP,L.n));while(L.names.length<L.n){const f=NAME_POOL.find(x=>!L.names.includes(x));L.names.push(f||"Joueur "+(L.names.length+1))}normSet(L.set,L.n)}
 const ln=id=>E.name(LG,id);
 function lStart(){
  lClamp();const names=[];
@@ -379,7 +380,7 @@ function V_local(){
   lClamp();
   return `${top(iconBtn("home","back","Retour"),"Un seul téléphone")}
   <h2>Préparer la partie</h2><p class="mute">Choisissez les joueurs et les options, puis passez-vous le téléphone.</p>
-  <div class="card"><div class="set"><div><b>Joueurs</b><span class="small">De 4 à 10</span></div><div class="step"><button data-a="lnum" data-v="-" ${L.n<=4?"disabled":""}>-</button><span>${L.n}</span><button data-a="lnum" data-v="+" ${L.n>=10?"disabled":""}>+</button></div></div>
+  <div class="card"><div class="set"><div><b>Joueurs</b><span class="small">De 4 à ${MAXP}</span></div><div class="step"><button data-a="lnum" data-v="-" ${L.n<=4?"disabled":""}>-</button><span>${L.n}</span><button data-a="lnum" data-v="+" ${L.n>=MAXP?"disabled":""}>+</button></div></div>
   <div class="names">${L.names.slice(0,L.n).map((nm,i)=>`<div class="row" style="margin-top:8px">${av(nm||"?")}<input type="text" data-name="${i}" value="${esc(nm)}" maxlength="16" placeholder="Joueur ${i+1}" style="margin:0"></div>`).join("")}</div>
   <button class="link" data-a="lrnd">Générer d'autres prénoms</button></div>
   ${setupCard(L.set,L.n,true)}
@@ -390,7 +391,7 @@ function V_local(){
  }
  const g=LG,u=g.ui;
  const quit=`<button class="icon-btn" data-a="lquit" aria-label="Abandonner">${ui.confirm==="lquit"?'<span style="font-size:11px;font-weight:700">Sûr ?</span>':I.close}</button>`;
- const passScr=(id,title,btnA,btnTxt,extra)=>`${top(quit,title)}<div class="pass">${av(ln(id),"lg")}<p class="small" style="margin:16px 0 0">Passe le téléphone à</p><div class="who">${esc(ln(id))}</div><p class="small">${extra||"Les autres ne regardent pas l'écran."}</p></div><div class="dock"><button class="btn" data-a="${btnA}">${btnTxt}</button></div>`;
+ const passScr=(id,title,btnA,btnTxt,extra)=>`${top(quit,title)}<div class="pass">${av(ln(id),"lg")}<p class="small" style="margin:16px 0 0">Passe le téléphone à</p><div class="who fit">${esc(ln(id))}</div><p class="small">${extra||"Les autres ne regardent pas l'écran."}</p></div><div class="dock"><button class="btn" data-a="${btnA}">${btnTxt}</button></div>`;
  const pid=i=>g.players[i].id;
  if(u.ph==="pass")return passScr(pid(u.di),`Distribution ${u.di+1} / ${g.players.length}`,"lshow",`Je suis ${esc(ln(pid(u.di)))}, voir mon mot`);
  if(u.ph==="show")return `${top(quit,`Distribution ${u.di+1} / ${g.players.length}`)}${secretCard(E.card(g,pid(u.di)))}<div class="dock"><button class="btn" data-a="lhide">C'est mémorisé, cacher</button></div>`;
@@ -401,7 +402,7 @@ function V_local(){
  if(u.ph==="spass"){const id=u.sq[u.si];return passScr(id,`Phase secrète ${u.si+1} / ${u.sq.length}`,"lsshow",`Je suis ${esc(ln(id))}, regarder`,"Tout le monde passe par cet écran, même sans pouvoir. Personne ne regarde.")}
  if(u.ph==="sshow"){
   const id=u.sq[u.si],p=E.P(g,id);let body="";
-  if(p.swNew)body+=`<div class="banner b-double">${ICON.double}<div class="big c-double">Agent double</div><p class="small" style="margin:8px 0 0">Tu changes de camp : tu joues maintenant pour les Undercover. Leur mot est « ${esc(g.uc)} ».</p></div>`;
+  if(p.swNew)body+=`<div class="banner b-double">${ICON.double}<div class="big fit c-double">Agent double</div><p class="small" style="margin:8px 0 0">Tu changes de camp : tu joues maintenant pour les Undercover. Leur mot est « ${esc(g.uc)} ».</p></div>`;
   if(p.det&&!p.detUsed){
    if(u.detRes)body+=`<div class="card center"><h3>Résultat</h3><p style="margin:0"><b>${esc(u.detRes.n)}</b> ${u.detRes.civ?'<b class="c-civ">est Civil</b>':'<b class="c-uc">n\'est pas Civil</b>'}.</p></div>`;
    else body+=`<div class="card"><h3>Détective : qui veux-tu vérifier ?</h3><p class="small">Une seule fois dans la partie. Tu peux aussi garder ton pouvoir pour plus tard.</p><div class="pick">${E.alive(g).filter(x=>x!==id).map(x=>`<button data-a="ldet" data-v="${x}">${av(ln(x))}<span class="nm">${esc(ln(x))}</span></button>`).join("")}</div></div>`;
@@ -417,7 +418,7 @@ function V_local(){
   <div class="dock"><button class="btn red" data-a="lelim" ${u.sel==null?"disabled":""}>${u.sel==null?"Choisis un joueur":"Éliminer "+esc(ln(u.sel))}</button>${g.tie?"":'<button class="btn ghost" data-a="lnoelim">Égalité : personne ne sort</button>'}</div>`;
  if(g.ph==="talk"){
   const t=g.tours[g.tours.length-1],cur=E.cur(g),mute=g.mute===cur;
-  return `${top(quit,title,pill)}${g.msg?`<div class="status">${esc(g.msg)}</div>`:""}${infoStrip(g,ln)}<div class="card speaker">${chronoHtml(g.dl)}${av(ln(cur),"lg")}<div class="who">${esc(ln(cur))}</div><div class="now">${mute?"est muet : mime ton indice, sans parler":"donne un mot ou une courte expression, à voix haute"}</div>
+  return `${top(quit,title,pill)}${g.msg?`<div class="status">${esc(g.msg)}</div>`:""}${infoStrip(g,ln)}<div class="card speaker">${chronoHtml(g.dl)}${av(ln(cur),"lg")}<div class="who fit">${esc(ln(cur))}</div><div class="now">${mute?"est muet : mime ton indice, sans parler":"donne un mot ou une courte expression, à voix haute"}</div>
    <div style="margin-top:14px">${field("lclue","Noter l'indice (facultatif)",'maxlength="30"')}</div><button class="btn" data-a="lclue">Indice donné</button>${g.taboo?'<button class="btn ghost" data-a="ltaboo">A dit un mot interdit</button>':""}</div>
   <div class="card"><h3>Ordre de parole</h3><ul class="plist">${g.order.map((i,k)=>{const it=t.it.find(x=>x[0]===i);return `<li class="${k===g.si?"cur":""}">${av(ln(i))}<span class="nm">${k+1}. ${esc(ln(i))}</span><span class="clue">${it?esc(it[1]):""}</span></li>`}).join("")}</ul>${lHistory(true)}</div>
   <p class="center"><button class="link" data-a="lpeek">Quelqu'un a oublié son mot ?</button></p>`;
@@ -485,7 +486,7 @@ function hostMsg(conn,m){
  }
 }
 function hStart(){
- const list=lobbyList().slice(0,10);
+ const list=lobbyList().slice(0,MAXP);
  if(list.length<4){H.msg="Il faut au moins 4 joueurs connectés.";return}
  const names=[];
  const pl=list.map(c=>{let b=clean(INP[c].nm)||"Joueur",x=b,k=2;while(names.includes(x))x=b+" "+(k++);names.push(x);H.nm[c]=x;return{id:c,n:x}});
@@ -590,7 +591,7 @@ function V_multi(){
  if(st.ph==="lobby"){
   const list=st.lob||[],n=list.length,mods=activeMods(st.set);
   return `${head}<div class="card codebox"><div class="small">Code de la partie</div><div class="codebig">${esc(st.code)}</div><div class="small">Les autres joueurs l'entrent dans « Rejoindre une partie ».</div></div>
-  <div class="card"><h3>Joueurs (${n} / 10)</h3><ul class="plist">${list.map(([c,nm])=>`<li>${av(nm,"",on.has(c))}<span class="nm">${esc(nm)}${c===CID?" (toi)":""}</span>${c===st.host?'<span class="tag bg-white">Hôte</span>':""}</li>`).join("")}</ul></div>
+  <div class="card"><h3>Joueurs (${n} / ${MAXP})</h3><ul class="plist">${list.map(([c,nm])=>`<li>${av(nm,"",on.has(c))}<span class="nm">${esc(nm)}${c===CID?" (toi)":""}</span>${c===st.host?'<span class="tag bg-white">Hôte</span>':""}</li>`).join("")}</ul></div>
   ${NET.isHost?setupCard(H.set,Math.max(4,n),true)+`<div class="dock"><button class="btn red" data-a="mstart" ${n<4?"disabled":""}>${n<4?`Encore ${4-n} joueur${4-n>1?"s":""} minimum`:"Lancer la manche"}</button></div>`
    :`<div class="card center"><div class="spin"></div><p class="mute" style="margin:0">En attente du lancement par l'hôte…</p><p class="small" style="margin:8px 0 0">${st.set.uc} Undercover${st.set.white?", "+st.set.white+" Mr. White":""}${mods.length?" · "+mods.map(esc).join(", "):""}</p></div>`}
   ${msg}${scoresCard(st.sc)}`;
@@ -604,7 +605,7 @@ function V_multi(){
   const cur=st.order[st.si],t=st.tours[st.tours.length-1],me=cur===CID,mute=st.mute===cur;
   const box=me&&!ui.sent[st.ck]
    ?`<div class="card speaker">${chronoHtml(mDl(st))}${av(nOf(CID),"lg")}<div class="who">À toi !</div><div class="now">${mute?"Tu es muet : mime ton indice, puis note-le.":"Dis ton indice à voix haute, puis note-le pour tout le monde."}</div><div style="margin-top:14px">${field("mclue","Ton indice",'maxlength="30"')}</div><button class="btn red" data-a="mclue">Valider mon indice</button></div>`
-   :`<div class="card speaker">${chronoHtml(mDl(st))}${av(nOf(cur),"lg",on.has(cur))}<div class="now" style="margin-top:12px">Au tour de</div><div class="who">${esc(nOf(cur))}</div>${mute?'<div class="now">est muet : il mime son indice</div>':""}${on.has(cur)?"":'<div class="err">Ce joueur semble déconnecté.</div>'}</div>`;
+   :`<div class="card speaker">${chronoHtml(mDl(st))}${av(nOf(cur),"lg",on.has(cur))}<div class="now" style="margin-top:12px">Au tour de</div><div class="who fit">${esc(nOf(cur))}</div>${mute?'<div class="now">est muet : il mime son indice</div>':""}${on.has(cur)?"":'<div class="err">Ce joueur semble déconnecté.</div>'}</div>`;
   return `${head}${word}${mDet(st)}${msg}${infoStrip(st,nOf)}${box}
   <div class="card"><h3>Ordre de parole</h3><ul class="plist">${st.order.map((c,k)=>{const it=t.it.find(x=>x[0]===c);return `<li class="${k===st.si?"cur":""}">${av(nOf(c),"",on.has(c))}<span class="nm">${k+1}. ${esc(nOf(c))}${c===CID?" (toi)":""}</span><span class="clue">${it?esc(it[1]):""}</span></li>`}).join("")}</ul>${mHistory(st,true)}</div>
   ${hostBtn(`<button class="btn ghost" data-a="mskip">Passer ${esc(nOf(cur))}</button>${st.taboo?`<button class="btn ghost" data-a="mtaboo">${esc(nOf(cur))} a dit un mot interdit</button>`:""}`)}`;
@@ -654,7 +655,7 @@ const A={
  variant:v=>editSet(s=>{s.variant=v}),
  /* local */
  lnum:v=>{L.n+=v==="+"?1:-1;if(v==="+"&&L.n===7&&L.set.uc===1)L.set.uc=2;if(v==="-"&&L.n===6&&L.set.uc===2)L.set.uc=1;lClamp();lsave()},
- lrnd:()=>{L.names=shuffle(NAME_POOL).slice(0,10);lsave()},
+ lrnd:()=>{L.names=shuffle(NAME_POOL).slice(0,MAXP);lsave()},
  lvmode:v=>{L.vote=v;lsave()},
  lreset:()=>{L.scores={};lsave()},
  lstart:()=>lStart(),lagain:()=>lStart(),
@@ -672,7 +673,7 @@ const A={
  ltovote:()=>lVote(E.alive(LG),0),
  lsel:v=>{LG.ui.sel=v},
  lelim:()=>{if(LG.ui.sel==null)return;const votes={x:LG.ui.sel};lTallyRes(E.tally(LG,votes));if(LG.ph==="end")lEnd()},
- lnoelim:()=>{LG.after="round";LG.dead=[];LG.guessQ=[];LG.tally=null;LG.ph="reveal";LG.msg="Égalité : personne n'est éliminé ce tour.";if(LG.set.fast){E.end(LG,"imp");lEnd()}LG.ui.ph="game"},
+ lnoelim:()=>{LG.tie=1;const r=E.tally(LG,{});LG.after="round";LG.dead=[];LG.guessQ=[];LG.tally=null;LG.ph="reveal";LG.msg="Égalité : personne n'est éliminé ce tour.";if(LG.set.fast){E.end(LG,"imp");lEnd()}LG.ui.ph="game"},
  lvpass:()=>{LG.ui.sel=null;LG.ui.ph="vpick"},
  lcast:()=>{const u=LG.ui;if(u.sel==null)return;u.tal[u.voters[u.vi]]=u.sel;u.vi++;u.sel=null;if(u.vi<u.voters.length){u.ph="vpass";return}lTallyRes(E.tally(LG,u.tal));if(LG.ph==="end")lEnd()},
  lguess:()=>{const t=clean(ui.d.lguess,30);if(!t)return;ui.d.lguess="";if(E.guess(LG,LG.guessQ[0],t))lEnd()},
@@ -716,6 +717,22 @@ setInterval(()=>{
  if(MODE==="multi"&&NET.isHost&&g&&H.ph==="game"&&g.ph==="talk"&&g.dl&&now>g.dl){const done=E.timeout(g);if(done)hAfterTour();else hSetDl();hostProcess(true)}
 },250);
 
+/* ================= Ajustement des textes ================= */
+function fitText(){
+ document.querySelectorAll(".fit").forEach(el=>{
+  el.style.fontSize="";
+  const max=parseFloat(getComputedStyle(el).fontSize)||40;let size=max;
+  const w=el.clientWidth;if(!w)return;
+  const words=el.textContent.split(/\s+/).filter(Boolean);
+  const probe=document.createElement("span");probe.style.cssText="position:absolute;visibility:hidden;white-space:nowrap;font:inherit;letter-spacing:inherit";el.appendChild(probe);
+  const widest=()=>{let m=0;for(const wd of words){probe.textContent=wd;m=Math.max(m,probe.offsetWidth)}return m};
+  let guard=0;while(size>14&&widest()>w-2&&guard++<40){size=Math.max(14,size*0.92);el.style.fontSize=size+"px"}
+  probe.remove();
+ });
+}
+window.addEventListener("resize",()=>fitText());
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>fitText());
+
 /* ================= Rendu ================= */
 const $app=document.getElementById("app");let lastView="";
 function render(){
@@ -730,6 +747,7 @@ function render(){
  if(view!==lastView){if(MODE==="multi"&&st&&(st.ph==="lobby"||st.gph==="end"))ui.showWord=false;window.scrollTo(0,0);lastView=view}
  $app.innerHTML=html;
  const now=Date.now();document.querySelectorAll("[data-dl]").forEach(el=>{el.textContent=Math.max(0,Math.ceil((+el.dataset.dl-now)/1000))+" s"});
+fitText();
  if(fid){const el=document.getElementById(fid);if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(e){}}}
 }
 render();

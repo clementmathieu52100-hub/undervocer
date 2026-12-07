@@ -188,3 +188,5 @@ label.fl{display:block;font-size:13px;color:var(--mute);margin:0 0 6px}
 .chrono{display:flex;justify-content:center;margin-bottom:12px}
 .chrono span{font:800 22px var(--display);padding:6px 16px;border-radius:999px;background:var(--bg2);border:1px solid var(--line);min-width:84px}
 .chrono.low span{color:var(--red);border-color:var(--red)}
+.fit,.secret .word.fit,.pass .who.fit,.speaker .who.fit,.words b.fit{overflow-wrap:normal;word-break:normal;hyphens:none;max-width:100%}
+.secret .word.fit,.banner .big.fit{display:block}
