@@ -141,7 +141,7 @@ E.kill=(g,ids,reason)=>{
  g.dead=[];g.guessQ=[];
  const q=ids.map(id=>[id,reason]);
  while(q.length){const [id,r]=q.shift();const p=E.P(g,id);if(!p||!p.a)continue;p.a=false;p.outR=r;if(!g.firstOut)g.firstOut=id;g.dead.push({id,r});
-  if(r==="vote"&&p.role==="jester")g.jesterWin=id;
+  if(r==="vote"&&p.role==="jester"&&g.round===1)g.jesterWin=id;
   if(p.role==="white")g.guessQ.push(id);
   if(p.lover){const l=E.P(g,p.lover);if(l&&l.a)q.push([l.id,"love"])}
   if(p.mate){const m=E.P(g,p.mate);if(m&&m.a)q.push([m.id,"team"])}}
@@ -214,7 +214,7 @@ E.detect=(g,detId,target)=>{const d=E.P(g,detId),t=E.P(g,target);if(!d||!d.det||
 E.card=(g,id)=>{
  const p=E.P(g,id);if(!p)return null;
  const white=p.role==="white",word=white?"":(p.role==="uc"?g.uc:g.civ),notes=[];let known=false;
- if(p.role==="jester"){notes.push(["jester","Tu es le Bouffon : fais-toi éliminer par le vote pour gagner seul. Ton mot est celui des Civils."]);known=true}
+ if(p.role==="jester"){notes.push(["jester","Tu es le Bouffon : fais-toi éliminer par le vote dès le tour 1 pour gagner seul. Après, c'est trop tard ! Ton mot est celui des Civils."]);known=true}
  if(p.role==="uc"&&g.set.ucKnow){const m=g.players.filter(x=>x.role==="uc"&&x.id!==id&&!(x.mate===id)).map(x=>x.n);notes.push(["uc","Tu es Undercover."+(m.length?" Complices : "+m.join(", ")+".":" Tu es le seul.")]);known=true}
  if(p.det){notes.push(["civ",p.detUsed?(p.detRes?`Détective : ${p.detRes.n} ${p.detRes.civ?"est Civil":"n'est pas Civil"}.`:"Détective : pouvoir utilisé."):"Tu es Détective (donc Civil) : une fois dans la partie, tu peux vérifier si un joueur est Civil."]);known=true}
  if(p.dbl&&p.sw){notes.push(["double",`Agent double : tu passes chez les Undercover ! Leur mot est « ${g.uc} ». Aide-les à gagner.`]);known=true}
@@ -279,7 +279,7 @@ function V_rules(){
  <li>On discute, puis on vote. Égalité : revote entre les ex aequo, puis personne ne sort.</li></ul></div>
  <div class="card"><h3>Rôles spéciaux</h3><ul>
  <li><b class="c-civ">Détective</b> (dès 5) : un Civil qui, une fois dans la partie, apprend en secret si un joueur est Civil ou non.</li>
- <li><b class="c-jester">Bouffon</b> (dès 6) : camp à part, a le mot des Civils. Il gagne seul s'il est éliminé par le vote.</li>
+ <li><b class="c-jester">Bouffon</b> (dès 6) : camp à part, a le mot des Civils. Il gagne seul s'il est éliminé par le vote du premier tour (revote compris). Éliminé plus tard, il perd simplement.</li>
  <li><b class="c-jester">Amoureux</b> (dès 5) : deux joueurs liés en secret, quel que soit leur camp. Si l'un sort, l'autre aussi. +4 pts chacun s'ils sont encore en vie à la fin.</li>
  <li><b class="c-double">Agent double</b> (dès 6) : un Civil qui passe chez les Undercover au tour 3. Il apprend alors leur mot.</li>
  <li><b>Le Muet</b> : à chaque tour, un joueur tiré au sort doit mimer son indice sans parler.</li></ul></div>
@@ -314,7 +314,7 @@ function setupCard(set,n,ed){
  </div>
  <div class="card"><h3>Rôles spéciaux</h3>
   ${row("det","Détective","Un Civil vérifie en secret un joueur",set.det,need(5))}
-  ${row("jester","Bouffon","Gagne seul s'il est éliminé par le vote",set.jester,need(6))}
+  ${row("jester","Bouffon","Gagne seul s'il est éliminé au vote du tour 1",set.jester,need(6))}
   ${row("lovers","Amoureux","Deux joueurs liés : si l'un sort, l'autre aussi",set.lovers,need(5))}
   ${row("dbl","Agent double","Un Civil rejoint les Undercover au tour 3",set.dbl,need(6))}
   ${row("mute","Le Muet","Chaque tour, un joueur doit mimer son indice",set.mute)}
