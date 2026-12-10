@@ -1,4 +1,4 @@
-const CACHE="undercover-v5";
+const CACHE="undercover-v6";
 const ASSETS=["./","index.html","style.css","app.js","manifest.webmanifest","vendor/peerjs.min.js",
  "icons/icon.svg","icons/icon-192.png","icons/icon-512.png","icons/maskable-512.png","icons/apple-touch-icon.png",
  "fonts/unbounded-latin-600-normal.woff2","fonts/unbounded-latin-800-normal.woff2",

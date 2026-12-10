@@ -190,3 +190,8 @@ label.fl{display:block;font-size:13px;color:var(--mute);margin:0 0 6px}
 .chrono.low span{color:var(--red);border-color:var(--red)}
 .fit,.secret .word.fit,.pass .who.fit,.speaker .who.fit,.words b.fit{overflow-wrap:normal;word-break:normal;hyphens:none;max-width:100%}
 .secret .word.fit,.banner .big.fit{display:block}
+.sips{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
+.sips b{font:800 13px var(--display);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.sip-d{background:rgba(255,77,94,.15);color:var(--red)}
+.sip-g{background:rgba(61,220,151,.14);color:var(--mint)}
+.drinks .nm{white-space:normal;overflow:visible}

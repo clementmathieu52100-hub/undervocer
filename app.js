@@ -70,7 +70,7 @@ const CID=ls.get("uc_cid")||(()=>{const c="c"+rid()+rid();ls.set("uc_cid",c);ret
 
 
 /* ================= Réglages ================= */
-const DEF_SET=()=>({uc:1,white:0,variant:"classic",subs:SUBS.slice(),det:false,jester:false,lovers:false,dbl:false,mute:false,ucKnow:false,chrono:0,taboo:false,teams:false,fast:false});
+const DEF_SET=()=>({uc:1,white:0,variant:"classic",subs:SUBS.slice(),det:false,jester:false,lovers:false,dbl:false,mute:false,ucKnow:false,chrono:0,taboo:false,teams:false,fast:false,drink:0});
 function normSet(set,n){
  const d=DEF_SET();for(const k in d)if(set[k]===undefined)set[k]=d[k];
  if(set.white===true)set.white=1;if(set.white===false)set.white=0;
@@ -86,6 +86,7 @@ function normSet(set,n){
  if(set.white>=maxImp)set.white=Math.max(0,maxImp-1);
  set.uc=Math.max(1,Math.min(set.uc,maxImp-set.white));
  if(![0,20,30,45].includes(set.chrono))set.chrono=0;
+ if(![0,1,2,3].includes(set.drink))set.drink=0;
  return set;
 }
 function compo(set,n){
@@ -139,7 +140,7 @@ E.vote=(g,cands,tie)=>{g.ph="vote";g.cands=cands;g.tie=tie;g.vn++;g.votes={}};
 E.kill=(g,ids,reason)=>{
  g.dead=[];g.guessQ=[];
  const q=ids.map(id=>[id,reason]);
- while(q.length){const [id,r]=q.shift();const p=E.P(g,id);if(!p||!p.a)continue;p.a=false;g.dead.push({id,r});
+ while(q.length){const [id,r]=q.shift();const p=E.P(g,id);if(!p||!p.a)continue;p.a=false;p.outR=r;if(!g.firstOut)g.firstOut=id;g.dead.push({id,r});
   if(r==="vote"&&p.role==="jester")g.jesterWin=id;
   if(p.role==="white")g.guessQ.push(id);
   if(p.lover){const l=E.P(g,p.lover);if(l&&l.a)q.push([l.id,"love"])}
@@ -159,12 +160,12 @@ E.tally=(g,votes)=>{
  g.after="round";g.dead=[];g.guessQ=[];g.ph="reveal";g.tally=rows;g.msg="Nouvelle égalité : personne n'est éliminé.";return"none";
 };
 E.tabooHit=g=>{const id=E.cur(g);if(g.ph!=="talk"||!id)return;g.tours[g.tours.length-1].it.push([id,"(mot interdit)"]);g.after="talk";g.tally=null;E.kill(g,[id],"taboo")};
-E.timeout=g=>{const id=E.cur(g);if(id)return E.clue(g,id,"(temps écoulé)");return false};
+E.timeout=g=>{const id=E.cur(g);if(id){const p=E.P(g,id);p.to=(p.to||0)+1;return E.clue(g,id,"(temps écoulé)")}return false};
 E.guess=(g,id,txt)=>{
  if(g.guessQ[0]!==id)return;g.guessQ.shift();
  const p=E.P(g,id);p.guess=txt;
  if(norm(txt)===norm(g.civ)){E.end(g,"white",id);return true}
- g.lastGuess={id,t:txt};return false;
+ p.failGuess=true;g.lastGuess={id,t:txt};return false;
 };
 E.check=g=>{
  if(g.jesterWin)return"jester";
@@ -191,7 +192,23 @@ E.end=(g,w,who)=>{
   if(w==="jester"&&c==="jester")x=8;
   if(lovers.includes(p))x+=4;
   g.pts[p.id]=x});
+ g.drinks=g.set.drink?E.drinks(g):null;
  g.ph="end";
+};
+E.won=(g,p)=>{const c=E.camp(p);if(g.win==="civ")return c==="civ";if(g.win==="imp")return c==="uc"||(c==="white"&&p.a);if(g.win==="white")return p.id===g.winner;if(g.win==="jester")return c==="jester";return false};
+E.drinks=g=>{
+ const mult=[0,1,1.5,2][g.set.drink]||1,out={};
+ g.players.forEach(p=>{let d=0,give=0;const why=[];
+  if(E.won(g,p)){give+=3;why.push("victoire")}else{d+=2;why.push("camp perdant")}
+  if(g.win==="white"&&p.id===g.winner){give+=3;why.push("a trouvé le mot")}
+  if(g.win==="jester"&&E.camp(p)==="jester"){give+=2}
+  if(p.id===g.firstOut&&E.camp(p)==="civ"){d+=1;why.push("premier Civil éliminé")}
+  if(p.outR==="taboo"){d+=2;why.push("mot interdit")}
+  if(p.outR==="love"){d+=1;why.push("mort de chagrin")}
+  if(p.to){d+=p.to;why.push("temps écoulé")}
+  if(p.failGuess){d+=1;why.push("mot raté")}
+  out[p.id]={d:Math.min(10,Math.round(d*mult)),g:Math.min(10,Math.round(give*mult)),why}});
+ return out;
 };
 E.detect=(g,detId,target)=>{const d=E.P(g,detId),t=E.P(g,target);if(!d||!d.det||d.detUsed||!d.a||!t||!t.a||t.id===detId)return null;d.detUsed=true;d.detRes={id:t.id,n:t.n,civ:E.camp(t)==="civ"};return d.detRes};
 E.card=(g,id)=>{
@@ -274,6 +291,11 @@ function V_rules(){
  <li><b>Mots interdits</b> : 3 mots tabous par tour. Celui qui en dit un est éliminé sur-le-champ.</li>
  <li><b>Équipes</b> (dès 6, nombre pair) : des duos qui partagent le même rôle et le même mot. Si l'un sort, l'autre aussi.</li>
  <li><b>Rapide</b> : un seul tour d'indices puis un vote. Infiltré éliminé : les Civils gagnent, sinon les infiltrés gagnent.</li></ul></div>
+ <div class="card"><h3>Mode soirée</h3><ul>
+ <li>Camp perdant : 2 gorgées chacun. Camp gagnant : 3 gorgées à distribuer chacun.</li>
+ <li>Mr. White qui trouve le mot : 3 de plus à distribuer. Mr. White qui rate : +1.</li>
+ <li>Premier Civil éliminé : +1. Mot interdit : +2. Mort de chagrin : +1. Chaque temps écoulé : +1.</li>
+ <li>Doux : tel quel. Normal : x1,5. Fort : x2. Jamais plus de 10 par personne et par manche.</li></ul></div>
  <div class="card"><h3>Points</h3><ul>
  <li>Victoire des Civils : +2 par Civil. Victoire des infiltrés : +10 par Undercover, +6 pour Mr. White en vie.</li>
  <li>Mr. White qui trouve le mot : +6. Bouffon victorieux : +8.</li></ul></div></div>
@@ -304,6 +326,9 @@ function setupCard(set,n,ed){
   ${row("teams","Équipes","Duos au même rôle, ils sortent ensemble",set.teams,n<6?"Dès 6 joueurs":n%2?"Nombre de joueurs pair":"")}
   ${row("fast","Rapide","Un tour d'indices, un vote, et c'est fini",set.fast)}
  </div>
+ <div class="card"><h3>Mode soirée</h3><p class="small" style="margin-top:-4px">Gorgées à boire et à distribuer à la fin de chaque manche. Réservé aux adultes.</p>
+  <div class="seg">${["Non","Doux","Normal","Fort"].map((l,i)=>`<button data-a="drink" data-v="${i}" class="${set.drink===i?"on":""}" ${dis}>${l}</button>`).join("")}</div>
+ </div>
  ${themesCard(set,dis)}
  <div class="card"><h3>Victoire des infiltrés</h3><div class="seg"><button data-a="variant" data-v="classic" class="${set.variant==="classic"?"on":""}" ${dis}>1 seul Civil restant</button><button data-a="variant" data-v="majority" class="${set.variant==="majority"?"on":""}" ${dis}>Majorité au vote</button></div></div>`;
 }
@@ -315,7 +340,7 @@ function themesCard(set,dis){fixSubs(set);
   return `<div class="theme"><button class="th ${on===subs.length?"on":on?"part":""}" data-a="theme" data-v="${esc(t)}" ${dis}><span>${esc(t)}</span><span class="cnt">${on}/${subs.length}</span></button>
   <div class="chips">${subs.map(id=>`<button class="chip ${set.subs.includes(id)?"on":""}" data-a="sub" data-v="${esc(id)}" ${dis}>${esc(id.split("|")[1])}</button>`).join("")}</div></div>`}).join("")}</div>`;
 }
-function activeMods(set){const m=[];if(set.det)m.push("Détective");if(set.jester)m.push("Bouffon");if(set.lovers)m.push("Amoureux");if(set.dbl)m.push("Agent double");if(set.mute)m.push("Muet");if(set.ucKnow)m.push("Complices");if(set.chrono)m.push("Chrono "+set.chrono+" s");if(set.taboo)m.push("Mots interdits");if(set.teams)m.push("Équipes");if(set.fast)m.push("Rapide");return m}
+function activeMods(set){const m=[];if(set.det)m.push("Détective");if(set.jester)m.push("Bouffon");if(set.lovers)m.push("Amoureux");if(set.dbl)m.push("Agent double");if(set.mute)m.push("Muet");if(set.ucKnow)m.push("Complices");if(set.chrono)m.push("Chrono "+set.chrono+" s");if(set.taboo)m.push("Mots interdits");if(set.teams)m.push("Équipes");if(set.fast)m.push("Rapide");if(set.drink)m.push("Mode soirée");return m}
 function secretCard(card,hidden,tapAction){
  if(!card)return"";
  if(hidden)return `<button class="secret hidden" style="width:100%;color:inherit" data-a="${tapAction}"><div class="lab">Ton mot est caché</div><div class="word" style="filter:none;opacity:1;font-size:22px">Touche pour l'afficher</div><p class="small" style="margin:0">Vérifie que personne ne regarde ton écran.</p></button>`;
@@ -346,9 +371,15 @@ function endBlock(e){
  return `<div class="banner b-${role} reveal-in">${ICON[role]}<div class="big fit">${title}</div>${e.win==="white"?`<div class="small" style="margin-top:6px">${esc(e.winnerName)} a proposé « ${esc(e.guess)} »</div>`:""}${e.win==="jester"?`<div class="small" style="margin-top:6px">${esc(e.winnerName)} s'est fait éliminer exprès.</div>`:""}</div>
  <div class="words"><div class="bg-civ"><span class="small">Mot des Civils</span><b class="fit">${esc(e.words[0])}</b></div><div class="bg-uc"><span class="small">Mot des Undercover</span><b class="fit">${esc(e.words[1])}</b></div></div>
  <div class="card"><h3>Rôles</h3><ul class="plist">${e.players.map(p=>`<li class="${p.alive?"":"dead"}">${av(p.n)}<span class="nm">${esc(p.n)}${p.me?" (toi)":""}${p.extra?`<span class="small" style="display:block;text-decoration:none">${esc(p.extra)}</span>`:""}</span>${tag(p.role)}<span class="pts">+${p.pts}</span></li>`).join("")}</ul></div>
+ ${drinksCard(e.players)}
  ${scoresCard(e.scores)}`;
 }
-function endPlayers(g,meId){return g.players.map(p=>{const ex=[];if(p.det)ex.push("Détective");if(p.lover)ex.push("Amoureux de "+E.name(g,p.lover));if(p.mate)ex.push("Équipe avec "+E.name(g,p.mate));return{n:p.n,role:E.shown(p),alive:p.a,pts:g.pts[p.id]||0,me:p.id===meId,extra:ex.join(", ")}})}
+function drinksCard(players){
+ if(!players.some(p=>p.dr))return"";
+ const rows=players.slice().sort((a,b)=>(b.dr.d-a.dr.d)||(b.dr.g-a.dr.g));
+ return `<div class="card drinks"><h3>Tournée de gorgées</h3><ul class="plist">${rows.map(p=>`<li>${av(p.n)}<span class="nm">${esc(p.n)}${p.me?" (toi)":""}<span class="small" style="display:block">${esc(p.dr.why.join(", "))}</span></span><span class="sips">${p.dr.d?`<b class="sip-d">Boit ${p.dr.d}</b>`:""}${p.dr.g?`<b class="sip-g">Distribue ${p.dr.g}</b>`:""}</span></li>`).join("")}</ul><p class="small" style="margin:12px 0 0">À boire avec modération. Un verre d'eau compte aussi comme une gorgée.</p></div>`;
+}
+function endPlayers(g,meId){return g.players.map(p=>{const ex=[];if(p.det)ex.push("Détective");if(p.lover)ex.push("Amoureux de "+E.name(g,p.lover));if(p.mate)ex.push("Équipe avec "+E.name(g,p.mate));return{n:p.n,role:E.shown(p),alive:p.a,pts:g.pts[p.id]||0,me:p.id===meId,extra:ex.join(", "),dr:g.drinks?g.drinks[p.id]:null}})}
 function scoresCard(rows){if(!rows||!rows.some(r=>r[1]>0))return"";return `<div class="card"><h3>Classement</h3><ul class="plist">${rows.map(r=>`<li>${av(r[0])}<span class="nm">${esc(r[0])}</span><span class="pts">${esc(r[1])} pts</span></li>`).join("")}</ul></div>`}
 const deadView=g=>g.dead.map(d=>({id:d.id,r:d.r,role:E.shown(E.P(g,d.id))}));
 
@@ -649,6 +680,7 @@ const A={
  wh:v=>editSet(s=>{s.white+=v==="+"?1:-1}),
  ucKnow:tog("ucKnow"),det:tog("det"),jester:tog("jester"),lovers:tog("lovers"),dbl:tog("dbl"),mute:tog("mute"),taboo:tog("taboo"),teams:tog("teams"),fast:tog("fast"),
  chrono:v=>editSet(s=>{s.chrono=+v}),
+ drink:v=>editSet(s=>{s.drink=+v}),
  sub:v=>editSet(s=>{fixSubs(s);if(s.subs.includes(v)){if(s.subs.length>1)s.subs=s.subs.filter(x=>x!==v)}else if(SUBS.includes(v))s.subs.push(v)}),
  theme:v=>editSet(s=>{fixSubs(s);const ts=themeSubs(v);if(!ts.length)return;const all=ts.every(id=>s.subs.includes(id));if(all){const rest=s.subs.filter(id=>!ts.includes(id));if(rest.length)s.subs=rest}else s.subs=[...new Set([...s.subs,...ts])]}),
  allsubs:()=>editSet(s=>{fixSubs(s);s.subs=s.subs.length===SUBS.length?[SUBS[0]]:SUBS.slice()}),
