@@ -89,6 +89,16 @@ function normSet(set,n){
  if(![0,1,2,3].includes(set.drink))set.drink=0;
  return set;
 }
+function ucLimit(set,n){
+ n=Math.max(4,n||4);const units=set.teams?n/2:n-(set.jester?1:0);
+ const maxImp=Math.max(1,set.variant==="majority"?Math.floor((units-1)/2):units-2);
+ const max=Math.max(1,maxImp-set.white),why=[];
+ if(set.variant==="majority")why.push("victoire « Majorité au vote »");
+ if(set.white)why.push(set.white+" Mr. White");
+ if(set.jester)why.push("Bouffon");
+ if(set.teams)why.push("mode Équipes (compté en duos)");
+ return{max,why};
+}
 function compo(set,n){
  if(set.teams){const u=n/2;return{civ:(u-set.uc-set.white)*2,uc:set.uc*2,white:set.white*2,jester:0}}
  return{civ:n-set.uc-set.white-(set.jester?1:0),uc:set.uc,white:set.white,jester:set.jester?1:0};
@@ -307,7 +317,7 @@ function setupCard(set,n,ed){
  const row=(a,title,desc,on,need)=>`<div class="set"><div><b>${title}</b><span class="small">${need||desc}</span></div>${sw(a,on,!ed||!!need,title)}</div>`;
  const tm=set.teams,need=(m,extra)=>n<m?`Dès ${m} joueurs`:tm&&!extra?"Indisponible en mode Équipes":"";
  return `<div class="card">
-  <div class="set"><div><b>Undercover${tm?" (duos)":""}</b><span class="small">${set.variant==="majority"?"Moins nombreux que les Civils":"Il reste toujours au moins 2 Civils"}</span></div><div class="step"><button data-a="uc" data-v="-" ${dis}>-</button><span>${set.uc}</span><button data-a="uc" data-v="+" ${dis}>+</button></div></div>
+  ${(()=>{const lim=ucLimit(set,n),atMax=set.uc>=lim.max;return `<div class="set"><div><b>Undercover${tm?" (duos)":""}</b><span class="small">${atMax?`Maximum atteint avec ${n} joueurs`+(lim.why.length?" et "+lim.why.join(", "):"")+". Ajoute des joueurs ou change ces réglages pour en mettre plus.":`Jusqu'à ${lim.max} avec ces réglages`}</span></div><div class="step"><button data-a="uc" data-v="-" ${dis||set.uc<=1?"disabled":""}>-</button><span>${set.uc}</span><button data-a="uc" data-v="+" ${dis||atMax?"disabled":""}>+</button></div></div>`})()}
   <div class="set"><div><b>Mr. White${tm?" (duos)":""}</b><span class="small">${n<5?"Dès 5 joueurs":"Aucun mot, jusqu'à 4 selon le nombre de joueurs"}</span></div><div class="step"><button data-a="wh" data-v="-" ${dis}>-</button><span>${set.white}</span><button data-a="wh" data-v="+" ${dis}>+</button></div></div>
   ${row("ucKnow","Undercover complices","Ils se savent Undercover et se connaissent",set.ucKnow)}
   <div class="compo"><span class="bg-civ">${c.civ} Civil${c.civ>1?"s":""}</span><span class="bg-uc">${c.uc} Undercover</span>${c.white?`<span class="bg-white">${c.white} Mr. White</span>`:""}${c.jester?'<span class="bg-jester">1 Bouffon</span>':""}</div>
