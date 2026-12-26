@@ -82,17 +82,16 @@ function normSet(set,n){
  const units=set.teams?n/2:n-(set.jester?1:0);
  const maxW=set.teams?(units>=8?2:units>=5?1:0):(n>=13?4:n>=10?3:n>=7?2:n>=5?1:0);
  set.white=Math.max(0,Math.min(set.white,maxW));
- const maxImp=Math.max(1,set.variant==="majority"?Math.floor((units-1)/2):units-2);
- if(set.white>=maxImp)set.white=Math.max(0,maxImp-1);
- set.uc=Math.max(1,Math.min(set.uc,maxImp-set.white));
+ set.white=Math.max(0,Math.min(set.white,units-3));
+ set.uc=Math.max(1,Math.min(set.uc,ucMax(set,units)));
  if(![0,20,30,45].includes(set.chrono))set.chrono=0;
  if(![0,1,2,3].includes(set.drink))set.drink=0;
  return set;
 }
+function ucMax(set,units){return Math.max(1,set.variant==="majority"?Math.floor((units-set.white-1)/2):units-2-set.white)}
 function ucLimit(set,n){
  n=Math.max(4,n||4);const units=set.teams?n/2:n-(set.jester?1:0);
- const maxImp=Math.max(1,set.variant==="majority"?Math.floor((units-1)/2):units-2);
- const max=Math.max(1,maxImp-set.white),why=[];
+ const max=ucMax(set,units),why=[];
  if(set.variant==="majority")why.push("victoire « Majorité au vote »");
  if(set.white)why.push(set.white+" Mr. White");
  if(set.jester)why.push("Bouffon");
@@ -182,7 +181,8 @@ E.check=g=>{
  const a=g.players.filter(p=>p.a),civ=a.filter(p=>E.camp(p)==="civ").length,imp=a.filter(p=>["uc","white"].includes(E.camp(p))).length;
  if(imp===0)return"civ";
  if(g.fastDone){const hit=g.dead.some(d=>["uc","white"].includes(E.camp(E.P(g,d.id))));return hit&&imp===0?"civ":hit?"civ":"imp"}
- if(g.set.variant==="classic"?civ<=1:imp>=civ)return"imp";
+ const ucA=a.filter(p=>E.camp(p)==="uc").length;
+ if(civ<=1||(g.set.variant==="majority"&&ucA>0&&ucA>=civ))return"imp";
  return null;
 };
 E.cont=g=>{
@@ -286,7 +286,8 @@ function V_rules(){
  <li><b class="c-white">Mr. White</b> : aucun mot. Il le sait et doit bluffer. Il ne parle jamais en premier. Éliminé, il peut deviner le mot des Civils pour gagner.</li></ul></div>
  <div class="card"><h3>Un tour</h3><ul>
  <li>Chacun donne un mot ou une courte expression liée à son mot, sans le dire.</li>
- <li>On discute, puis on vote. Égalité : revote entre les ex aequo, puis personne ne sort.</li></ul></div>
+ <li>On discute, puis on vote. Égalité : revote entre les ex aequo, puis personne ne sort.</li>
+ <li>Les Civils gagnent quand tous les infiltrés sont éliminés. Les infiltrés gagnent quand il ne reste qu'un Civil, ou, avec « Majorité au vote », dès que les Undercover sont aussi nombreux que les Civils. Mr. White joue seul : il ne compte pas avec les Undercover, ce qui permet par exemple un 3 contre 2 contre 1.</li></ul></div>
  <div class="card"><h3>Rôles spéciaux</h3><ul>
  <li><b class="c-civ">Détective</b> (dès 5) : un Civil qui, une fois dans la partie, apprend en secret si un joueur est Civil ou non.</li>
  <li><b class="c-jester">Bouffon</b> (dès 6) : camp à part, a le mot des Civils. Il gagne seul s'il est éliminé par le vote du premier tour (revote compris). Éliminé plus tard, il perd simplement.</li>
@@ -340,7 +341,7 @@ function setupCard(set,n,ed){
   <div class="seg">${["Non","Doux","Normal","Fort"].map((l,i)=>`<button data-a="drink" data-v="${i}" class="${set.drink===i?"on":""}" ${dis}>${l}</button>`).join("")}</div>
  </div>
  ${themesCard(set,dis)}
- <div class="card"><h3>Victoire des infiltrés</h3><div class="seg"><button data-a="variant" data-v="classic" class="${set.variant==="classic"?"on":""}" ${dis}>1 seul Civil restant</button><button data-a="variant" data-v="majority" class="${set.variant==="majority"?"on":""}" ${dis}>Majorité au vote</button></div></div>`;
+ <div class="card"><h3>Victoire des infiltrés</h3><div class="seg"><button data-a="variant" data-v="classic" class="${set.variant==="classic"?"on":""}" ${dis}>1 seul Civil restant</button><button data-a="variant" data-v="majority" class="${set.variant==="majority"?"on":""}" ${dis}>Majorité au vote</button></div>${set.variant==="majority"?'<p class="small" style="margin:10px 0 0">Les Undercover gagnent dès qu\'ils sont aussi nombreux que les Civils. Mr. White joue seul et ne compte pas avec eux.</p>':""}</div>`;
 }
 function themesCard(set,dis){fixSubs(set);
  const nPairs=set.subs.reduce((t,id)=>t+subPairs(id).length,0);
